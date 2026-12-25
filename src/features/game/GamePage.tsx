@@ -62,12 +62,18 @@ export function GamePage() {
     void setKV(STORE_KEY, pack);
   }, [pack]);
 
+  // Raise the stored value itself: this page may not have it yet, or never got it
+  // because the first read failed.
+
   const saveHighscore = useCallback((key: string, val: number) => {
     setHighscores((prev) => {
       const next = { ...prev, [key]: Math.max(prev[key] ?? 0, val) };
-      void setKV(HS_KEY, next);
       return next;
     });
+    void (async () => {
+      const stored = migrateHighscores((await getKV<Record<string, number>>(HS_KEY)) ?? {});
+      await setKV(HS_KEY, { ...stored, [key]: Math.max(stored[key] ?? 0, val) });
+    })().catch((error: unknown) => console.error("highscore not stored", error));
   }, []);
 
   useEffect(() => {
