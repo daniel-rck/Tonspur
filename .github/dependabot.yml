@@ -1,25 +1,18 @@
+# Bumps the pinned reusable-workflow refs (daniel-rck/web-base/...@vX.Y.Z) in
+# .github/workflows/ as reviewable PRs. One grouped PR a week, only for
+# releases at least seven days old. See web-base docs/specs/06-workflows.md.
 version: 2
 updates:
-  - package-ecosystem: npm
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 10
-    groups:
-      dev-dependencies:
-        dependency-type: development
-        update-types:
-          - minor
-          - patch
-      prod-dependencies:
-        dependency-type: production
-        update-types:
-          - minor
-          - patch
   - package-ecosystem: github-actions
-    directory: /
+    directory: "/"
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore
+      include: scope
