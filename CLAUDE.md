@@ -63,13 +63,25 @@ bun run build       # SPA + PWA
 - **`movies.ts` und `movie-links.ts` sind generiert** (`bun run fetch-links`).
   Nicht von Hand editieren; sie sind in `.prettierignore` vom Formatter ausgenommen,
   weil der Generator unformatiert schreibt.
+- **CSP in `public/_headers`**: neben `'self'` sind nur die YouTube-Hosts für
+  Player-Script und Frame erlaubt. Eine neue Quelle gehört dort
+  hinein, sonst blockt sie erst die Produktion (`vite dev` setzt keine CSP).
+- **IndexedDB** (`src/lib/db/db.ts`): Name `tonspur`, Version 1, ein Store `kv`.
+  Den Namen nie ändern (leert Filmpaket und Highscores), einen ausgelieferten
+  Upgrade-Schritt nie editieren.
+- **Highscores werden am gespeicherten Wert angehoben**, nicht am Stand der
+  Seite: schlägt das erste Lesen fehl, überschriebe der sonst alles.
+- **Updates warten auf den Nutzer**: `registerAppShell()` im Service Worker,
+  `<UpdatePrompt />` in `src/main.tsx`. Ein Deploy unterbricht keine Runde.
 - **YouTube nur als Embed.** Keine Server-Requests, kein API-Key im Client. Ein
   künftiger Such-Proxy läuft im Worker mit `YT_API_KEY` als Secret.
 
 ## Bewusste Abweichungen
 
 - **Kein `AppShell`/`AppNav`.** Die App hat genau eine Route (`ROUTES.home`);
-  eine Navigation wäre reiner Overhead. Übernommen sind `InstallButton`
+  eine Navigation wäre reiner Overhead. Die Dateien liegen in `src/lib/ui/` nur
+  für `web-base check --strict` und werden nicht importiert. Genutzt sind `InstallButton`
   (die App ist eine PWA und hatte vorher keinen Installations-Hinweis) und
   `primitives`.
+- **Hue 80 statt der 330 aus web-bases Hue-Tabelle** — siehe „Marquee-Gold“ oben.
 - **Kein `ThemeToggle`** — siehe „Dark-only by design" oben.
