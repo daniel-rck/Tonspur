@@ -1,4 +1,6 @@
-import { type DBSchema, type IDBPDatabase, openDB } from "idb";
+import type { DBSchema } from "idb";
+import { notifyMutation } from "./mutations.ts";
+import { createDBOpener } from "./open.ts";
 
 /**
  * Tonspur stores everything in one out-of-line key-value store. App data
@@ -9,21 +11,16 @@ export interface AppSchema extends DBSchema {
   kv: { key: string; value: unknown };
 }
 
-const DB_NAME = "tonspur";
-const DB_VERSION = 1;
-
-let dbPromise: Promise<IDBPDatabase<AppSchema>> | null = null;
-
-export function getDB(): Promise<IDBPDatabase<AppSchema>> {
-  if (!dbPromise) {
-    dbPromise = openDB<AppSchema>(DB_NAME, DB_VERSION, {
-      upgrade(db) {
-        if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
-      },
-    });
-  }
-  return dbPromise;
-}
+export const getDB = createDBOpener<AppSchema>({
+  // Never rename: a new name starts every user with an empty database.
+  name: "tonspur",
+  version: 1,
+  upgrade(db, oldVersion) {
+    // The migration ladder. Never edit a step that has shipped: bump `version`
+    // and add a new `if (oldVersion < N)` below the last one.
+    if (oldVersion < 1) db.createObjectStore("kv");
+  },
+});
 
 /** Read a JSON-serialisable value by key. Returns undefined when absent. */
 export async function getKV<T>(key: string): Promise<T | undefined> {
@@ -38,10 +35,4 @@ export async function setKV(key: string, value: unknown): Promise<void> {
   notifyMutation("kv");
 }
 
-/** Notify subscribers of mutations. Channels are per-store. */
-export function notifyMutation(storeName: string): void {
-  if (typeof BroadcastChannel === "undefined") return;
-  const channel = new BroadcastChannel(`db:${storeName}`);
-  channel.postMessage({ type: "mutation", at: Date.now() });
-  channel.close();
-}
+export { notifyMutation } from "./mutations.ts";
