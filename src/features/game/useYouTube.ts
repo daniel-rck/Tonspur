@@ -108,6 +108,8 @@ export function useYouTube(): YT {
             if (cancelled) return;
             readyRef.current = true;
             setReady(true);
+            // On a slow network the API can arrive after the timeout gave up.
+            setFailed(false);
             const p = pending.current;
             pending.current = null;
             if (p) {
