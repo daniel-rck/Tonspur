@@ -91,12 +91,13 @@ export function Play({
     setPhase("done");
     setPicked(pick);
     yt.pause();
-    const gained = correct && !timeAttack ? pointsNow(performance.now() - startRef.current) : 0;
+    const time = performance.now() - startRef.current;
+    const gained = correct && !timeAttack ? pointsNow(time) : 0;
     const bonus =
       correct && !timeAttack && streak >= 1 ? Math.round(gained * Math.min(streak, 5) * 0.1) : 0;
     if (correct && timeAttack) onHit?.();
     doneTimer.current = window.setTimeout(
-      () => onDone(gained + bonus, performance.now() - startRef.current, correct),
+      () => onDone(gained + bonus, time, correct),
       correct ? 650 : 900,
     );
   };
@@ -175,7 +176,7 @@ export function Play({
 
   const submitFree = () => {
     if (phaseRef.current !== "playing") return;
-    if (isMatch(guess, movie.answers)) {
+    if (isMatch(guess, [movie.title, ...movie.answers])) {
       endRound(true, null);
     } else {
       setErrShake(true);
@@ -192,7 +193,7 @@ export function Play({
     .map((w) =>
       w
         .split("")
-        .map((ch, i) => (i < hintLetters ? ch : /[a-z0-9]/i.test(ch) ? "•" : ch))
+        .map((ch, i) => (i < hintLetters ? ch : /[\p{L}\p{N}]/u.test(ch) ? "•" : ch))
         .join(""),
     )
     .join("   ");
