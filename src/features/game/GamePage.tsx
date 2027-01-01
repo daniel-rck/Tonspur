@@ -24,6 +24,7 @@ export function GamePage() {
   const [pack, setPack] = useState<PackEntry[]>(() => buildDefaultPack());
   const [highscores, setHighscores] = useState<Record<string, number>>({});
   const loaded = useRef(false);
+  const [storageError, setStorageError] = useState<"read" | "write" | null>(null);
 
   const [mode, setMode] = useState<Mode>("choice");
   const [roundCount, setRoundCount] = useState(5);
@@ -45,13 +46,27 @@ export function GamePage() {
 
   useEffect(() => {
     void (async () => {
-      const stored = await getKV<PackEntry[]>(STORE_KEY);
-      if (stored?.length) setPack(stored);
-      const hs = await getKV<Record<string, number>>(HS_KEY);
-      if (hs) {
-        const migrated = migrateHighscores(hs);
-        setHighscores(migrated);
-        if (Object.keys(migrated).join() !== Object.keys(hs).join()) void setKV(HS_KEY, migrated);
+      try {
+        const stored = await getKV<PackEntry[]>(STORE_KEY);
+        if (stored?.length) setPack(stored);
+      } catch (error) {
+        // `loaded` stays false: the stored pack may be intact, and saving would
+        // replace it with the default films.
+        console.error("film pack not read", error);
+        setStorageError("read");
+        return;
+      }
+      try {
+        const hs = await getKV<Record<string, number>>(HS_KEY);
+        if (hs) {
+          const migrated = migrateHighscores(hs);
+          setHighscores(migrated);
+          if (Object.keys(migrated).join() !== Object.keys(hs).join()) {
+            await setKV(HS_KEY, migrated);
+          }
+        }
+      } catch (error) {
+        console.error("highscores not read", error);
       }
       loaded.current = true;
     })();
@@ -59,7 +74,13 @@ export function GamePage() {
 
   useEffect(() => {
     if (!loaded.current) return;
-    void setKV(STORE_KEY, pack);
+    setKV(STORE_KEY, pack).then(
+      () => setStorageError(null),
+      (error: unknown) => {
+        console.error("film pack not stored", error);
+        setStorageError("write");
+      },
+    );
   }, [pack]);
 
   // Raise the stored value itself: this page may not have it yet, or never got it
@@ -229,6 +250,14 @@ export function GamePage() {
         <div className="install-row">
           <InstallButton />
         </div>
+
+        {storageError && (screen === "home" || screen === "editor") && (
+          <div className="card notice warn" role="alert">
+            {storageError === "read"
+              ? "⚠ Dein Filmpaket konnte nicht gelesen werden. Änderungen werden nicht gespeichert. Lade die Seite neu."
+              : "⚠ Die letzte Änderung am Filmpaket konnte nicht gespeichert werden."}
+          </div>
+        )}
 
         {screen === "home" && (
           <Home

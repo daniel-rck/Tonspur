@@ -34,6 +34,9 @@ richtige Antworten geben mehr Punkte; eine Serie (Streak) gibt Bonus.
   Einträge unter dem bloßen Modus (`choice`/`free`) übernimmt
   `migrateHighscores` als 5-Runden-Rekord. „Neuer Rekord" heißt: strikt besser
   als der Rekord vor Spielbeginn. Kein localStorage für App-Daten.
+  Lässt sich die Filmliste nicht lesen, sagt die Seite das und speichert in
+  dieser Sitzung keine Änderungen daran: die Standardliste soll die vorhandene
+  nicht ersetzen. Auch ein fehlgeschlagenes Speichern wird gemeldet.
 - **Daten:** `src/features/game/movies.ts` — 203 Filme. Regel: ab 1995 ODER
   IMDb ≥ 8.4, plus `exception: true`-Einträge für ikonische ältere Themes. Die
   Default-YouTube-Links liegen in `movie-links.ts` (generiert von
