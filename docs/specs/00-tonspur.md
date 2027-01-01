@@ -23,6 +23,8 @@ richtige Antworten geben mehr Punkte; eine Serie (Streak) gibt Bonus.
   die Runde einen Hinweis und „Anderer Film" ersetzt den Film per
   `replaceAt` (`lib/pack.ts`), ohne die Runde zu werten; der Film wird für die
   Sitzung ausgeschlossen.
+- **Freie Eingabe:** `isMatch` toleriert Tippfehler bis 15 % der Länge; Zahlen müssen
+  übereinstimmen (anderer Teil einer Reihe ≠ Tippfehler), `ß` gilt wie `ss`.
 - **Tastatur:** `1`–`3` wählen einen Vorschlag, `Esc` gibt auf/überspringt,
   auf dem Ergebnis-Screen ist „Nächste Runde" fokussiert (`Enter`).
 - **Persistenz:** IndexedDB über `src/lib/db` (Key-Value-Store `kv`). Zwei
@@ -32,6 +34,9 @@ richtige Antworten geben mehr Punkte; eine Serie (Streak) gibt Bonus.
   Einträge unter dem bloßen Modus (`choice`/`free`) übernimmt
   `migrateHighscores` als 5-Runden-Rekord. „Neuer Rekord" heißt: strikt besser
   als der Rekord vor Spielbeginn. Kein localStorage für App-Daten.
+  Lässt sich die Filmliste nicht lesen, sagt die Seite das und speichert in
+  dieser Sitzung keine Änderungen daran: die Standardliste soll die vorhandene
+  nicht ersetzen. Auch ein fehlgeschlagenes Speichern wird gemeldet.
 - **Daten:** `src/features/game/movies.ts` — 203 Filme. Regel: ab 1995 ODER
   IMDb ≥ 8.4, plus `exception: true`-Einträge für ikonische ältere Themes. Die
   Default-YouTube-Links liegen in `movie-links.ts` (generiert von

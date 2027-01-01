@@ -27,7 +27,7 @@ bun run build       # SPA + PWA
 ## Konventionen (gemäß web-base)
 
 - **Bun** als Runtime & Package-Manager (kein npm/yarn-Lockfile).
-- **oxlint + oxfmt** für Lint + Format (seit web-base 0.4.0, vorher Biome).
+- **oxlint + oxfmt** für Lint + Format.
   Zentral verwaltet und nicht anfassen: `oxlint.base.json`, `.oxfmtrc.json`.
   App-Ausnahmen: Lint-Regeln in `.oxlintrc.json` (`rules`/`overrides`),
   Formatter-Ausschlüsse in `.prettierignore`. Unterdrückungen als
@@ -45,7 +45,7 @@ bun run build       # SPA + PWA
 - **Keine Fonts vom CDN.** Anton, Space Grotesk und JetBrains Mono kommen über
   `@fontsource*` aus `node_modules` und werden mitgebundelt. Ein
   `@import url(https://fonts.googleapis.com/…)` macht eine Offline-First-PWA
-  von Netz abhängig — genau das war hier mal der Fall. Alle `@import`s stehen
+  von Netz abhängig. Alle `@import`s stehen
   in `src/index.css` **vor** allen Regeln, weil die CSS-Spec das verlangt.
 - **`game.css` ist die App-Haut, kein zweites Designsystem.** Der
   `.tonspur`-Namespace aliast auf die web-base-Tokens (`--text` →
@@ -58,8 +58,7 @@ bun run build       # SPA + PWA
   es auch kein Anti-FOUC-Script — es wäre nichts wiederherzustellen.
 - **Akzent ist `--accent-h: 80`** (Marquee-Gold, ≈ `#F5B841`). Der Wert wird
   im Repo genau einmal benutzt; `game.css` holt die sichtbare Identität über
-  `--gold` → `var(--color-accent-300)` und `--gold-hi` → `accent-200`. (Eine
-  Zeit lang stand hier 320/Magenta — damit war das „Gold" in Wahrheit pink.)
+  `--gold` → `var(--color-accent-300)` und `--gold-hi` → `accent-200`.
 - **`movies.ts` und `movie-links.ts` sind generiert** (`bun run fetch-links`).
   Nicht von Hand editieren; sie sind in `.prettierignore` vom Formatter ausgenommen,
   weil der Generator unformatiert schreibt.
@@ -69,6 +68,9 @@ bun run build       # SPA + PWA
 - **IndexedDB** (`src/lib/db/db.ts`): Name `tonspur`, Version 1, ein Store `kv`.
   Den Namen nie ändern (leert Filmpaket und Highscores), einen ausgelieferten
   Upgrade-Schritt nie editieren.
+- **Freitext-Antworten**: `isMatch` verzeiht Tippfehler, aber keine andere Zahl
+  („Toy Story 2“ ist nicht Teil 3). Neue Titel mit Sonderzeichen in
+  `lib/text.test.ts` prüfen; `normTitle` macht aus unbekannten Zeichen Leerzeichen.
 - **Highscores werden am gespeicherten Wert angehoben**, nicht am Stand der
   Seite: schlägt das erste Lesen fehl, überschriebe der sonst alles.
 - **Updates warten auf den Nutzer**: `registerAppShell()` im Service Worker,

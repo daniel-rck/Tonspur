@@ -110,3 +110,22 @@ describe("extractId", () => {
     expect(extractId(`notyoutube.com/embed/${RICK_ID}`)).toBe("");
   });
 });
+
+describe("pasted share messages", () => {
+  it("finds the link behind a label that looks like a URL scheme", () => {
+    expect(extractId(`Schau: https://youtu.be/${RICK_ID}`)).toBe(RICK_ID);
+  });
+});
+
+describe("German and numbered titles", () => {
+  it("treats ß and ss alike", () => {
+    expect(isMatch("Der weisse Hai", ["Der weiße Hai"])).toBe(true);
+    expect(isMatch("Der weiße Hai", ["Der weiße Hai"])).toBe(true);
+  });
+
+  it("does not take another part of a series for a typo", () => {
+    expect(isMatch("Toy Story 2", ["Toy Story 3"])).toBe(false);
+    expect(isMatch("Kill Bill Vol 2", ["Kill Bill", "Kill Bill Vol 1"])).toBe(false);
+    expect(isMatch("Toy Stori 3", ["Toy Story 3"])).toBe(true);
+  });
+});
