@@ -23,6 +23,8 @@ richtige Antworten geben mehr Punkte; eine Serie (Streak) gibt Bonus.
   die Runde einen Hinweis und „Anderer Film" ersetzt den Film per
   `replaceAt` (`lib/pack.ts`), ohne die Runde zu werten; der Film wird für die
   Sitzung ausgeschlossen.
+- **Freie Eingabe:** `isMatch` toleriert Tippfehler bis 15 % der Länge; Zahlen müssen
+  übereinstimmen (anderer Teil einer Reihe ≠ Tippfehler), `ß` gilt wie `ss`.
 - **Tastatur:** `1`–`3` wählen einen Vorschlag, `Esc` gibt auf/überspringt,
   auf dem Ergebnis-Screen ist „Nächste Runde" fokussiert (`Enter`).
 - **Persistenz:** IndexedDB über `src/lib/db` (Key-Value-Store `kv`). Zwei

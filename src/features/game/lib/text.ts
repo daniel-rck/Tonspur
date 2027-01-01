@@ -6,7 +6,7 @@ const ARTICLES = new Set(["der", "die", "das", "ein", "eine", "the", "a", "an", 
 
 /** Lower-case, strip diacritics/punctuation and leading articles for comparison. */
 export function normTitle(s: string): string {
-  let t = stripDia(String(s ?? "").toLowerCase());
+  let t = stripDia(String(s ?? "").toLowerCase()).replace(/ß/g, "ss");
   t = t
     .replace(/&/g, " und ")
     .replace(/[^a-z0-9\s]/g, " ")
@@ -40,7 +40,12 @@ export function lev(a: string, b: string): number {
   return prev[n] ?? 0;
 }
 
-/** True when the guess matches any answer (exact after normalisation, or within 15 % edit distance). */
+const digits = (s: string) => s.replace(/\D/g, "");
+
+/**
+ * True when the guess matches any answer (exact after normalisation, or within
+ * 15 % edit distance). Numbers must agree: "Toy Story 2" is not a typo of 3.
+ */
 export function isMatch(guess: string, answers: string[]): boolean {
   const g = normTitle(guess);
   if (g.length < 2) return false;
@@ -48,6 +53,7 @@ export function isMatch(guess: string, answers: string[]): boolean {
     const a = normTitle(ans);
     if (!a) return false;
     if (g === a) return true;
+    if (digits(g) !== digits(a)) return false;
     const tol = Math.max(1, Math.floor(a.length * 0.15));
     return lev(g, a) <= tol;
   });
@@ -72,7 +78,8 @@ export function extractId(input: string): string {
         : (u.searchParams.get("v") ?? u.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/)?.[2]);
       if (cand && ID_RE.test(cand)) return cand;
     }
-    return "";
+    // "Schau: https://…" parses as a URL with the scheme "schau:" — keep looking.
+    if (/^https?:$/.test(u.protocol)) return "";
   } catch {
     /* not a url */
   }
